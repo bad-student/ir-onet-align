@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+.venv/
+venv/
+
+# Large data & artifacts
+data/raw/
+data/processed/
+outputs/
+weights/*.pt
+weights/*.pth
+weights/*.onnx
+weights/*.rknn

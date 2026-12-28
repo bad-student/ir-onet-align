@@ -1,0 +1,56 @@
+# 双目红外定位校准器（三分类 + 68 关键点双头轻量 ResNet）默认配置
+
+seed: 42
+
+data:
+  casia_surf_root: "data/raw/CASIA_SURF"
+  neg_custom_dir: "data/neg_custom"
+  train_manifest: "data/processed/train.jsonl"
+  val_manifest: "data/processed/val.jsonl"
+  # 是否把 CASIA-SURF 的 fake 图像中也包含的纯黑/异常或背景切片当作负样本补充
+  use_synthetic_screen_neg: true
+  # 正/半脸/负样本采样比例，合计 1.0
+  # cls=2: 完整有效 IR 人脸 (计算分类 + 68点 Loss)
+  # cls=1: 半脸/偏框 (只算分类 Loss)
+  # cls=0: 非人脸/手机黑屏/背景 (只算分类 Loss)
+  sample_probs:
+    pos: 0.55
+    part: 0.15
+    neg: 0.30
+  # 以人脸框为中心外扩裁剪比例（训练与推理必须一致！）
+  expand_scale: 1.5
+  input_size: 96
+  # 模拟双目视差抖动（针对 pos 样本）
+  pos_shift_x: 0.25       # 水平随机偏移 ±25% 框宽
+  pos_shift_y: 0.18       # 垂直随机偏移 ±18% 框高
+  pos_scale_min: 0.82     # 随机缩放下限
+  pos_scale_max: 1.22     # 随机缩放上限
+  pos_iou_min: 0.65       # pos 判定最低 IoU
+  part_iou_min: 0.25      # part 判定最低 IoU
+  part_iou_max: 0.58      # part 判定最高 IoU
+
+model:
+  in_channels: 1          # 单通道 IR 灰度图
+  base_channels: 16       # 0.25x 窄通道 ResNet (16 -> 32 -> 64 -> 128)，约 0.35M 参数
+  num_classes: 3          # 0=非脸/黑屏, 1=半脸/偏框, 2=完整有效人脸
+  num_landmarks: 68       # 68 个五官点 (输出 136 维)
+  dropout: 0.1
+
+train:
+  epochs: 80
+  batch_size: 128
+  num_workers: 4
+  lr: 1.0e-3
+  weight_decay: 1.0e-4
+  min_lr: 1.0e-5
+  cls_loss_weight: 1.0
+  lmk_loss_weight: 25.0   # 放大坐标误差权重，让 68 点快速精准收敛
+  smooth_l1_beta: 0.05    # 小 beta 的 SmoothL1 效果接近 WingLoss，对眼角等小误差更敏感
+  cls_weights: [1.2, 1.0, 1.0]  # 稍微加重 0 类（防手机屏幕）的惩罚权重
+  amp: true               # CUDA 上自动开启混合精度加速
+  save_dir: "weights"
+  log_dir: "outputs"
+
+infer:
+  valid_face_threshold: 0.70   # cls=2 概率 >= 0.70 才放行
+  max_center_offset_ratio: 0.40 # 精修后 irFaceBox 与输入 rgbFaceBox 中心偏移上限

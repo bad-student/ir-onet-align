@@ -1,0 +1,11 @@
+torch>=2.0.0
+torchvision>=0.15.0
+numpy>=1.23.0
+opencv-python>=4.7.0
+PyYAML>=6.0
+tqdm>=4.65.0
+Pillow>=9.5.0
+onnx>=1.14.0
+onnxruntime>=1.16.0
+# 自动给红外图生成 68 关键点伪标签（GPU 服务器安装）：
+face-alignment>=1.4.1
