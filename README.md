@@ -1,6 +1,6 @@
 # ir-onet-align — 双目活体“红外定位校准器”自训项目
 
-本项目复刻双目红外活体链路中的 `onet_pre_compile.rknn`（IR 侧联合精修器）：
+本项目复刻双目红外活体链路中的（IR 侧联合精修器）：
 
 - **输入**：红外黑白图 + 彩色摄像头给出的粗人脸框（以中心外扩 `1.5×` 裁剪并缩放到 **`96×96×1` 单通道灰度图**）
 - **输出（双头）**：
@@ -29,7 +29,6 @@ ir-onet-align/
 │   ├── 03_train.py                   # 完整训练与验证（Acc / 负样本召回 / 68 点 NME）
 │   ├── 04_export_onnx.py             # 导出 ONNX 并用 onnxruntime 校验数值一致性
 │   ├── 05_infer_demo.py              # 单张红外图端到端推理与画图演示
-│   └── convert_rknn_template.py      # RV1109 RKNN INT16 转换脚本模板
 ├── weights/                          # 保存 best.pt / last.pt / ir_onet_align.onnx
 └── outputs/                          # 训练日志与可视化抽检图
 ```
@@ -71,7 +70,6 @@ python3 scripts/03_train.py --config configs/default.yaml
 ```bash
 python3 scripts/04_export_onnx.py --weights weights/best.pt --output weights/ir_onet_align.onnx
 ```
-如需部署到 RV1109 开发板，在安装了瑞芯微 `rknn-toolkit` 1.7.x 的环境参考运行 `scripts/convert_rknn_template.py`（已默认配置 `INT16 DFP` 量化）。
 
 ### 第 5 步：单图推理验证
 ```bash
